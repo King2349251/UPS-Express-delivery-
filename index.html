@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UPS Express - Delivery & Tracking</title>
+  <meta name="theme-color" content="#111827">
+  <style>
+    :root{
+      --bg:#0b1220;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --brand:#f59e0b;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius:18px;
+      --max: 1080px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background: radial-gradient(1200px 700px at 15% -10%, rgba(245,158,11,.22), transparent 60%),
+                  radial-gradient(900px 600px at 95% 0%, rgba(59,130,246,.18), transparent 55%),
+                  linear-gradient(180deg, #070b14, var(--bg));
+    }
+    .wrap{max-width:var(--max); margin:0 auto; padding:18px 14px 40px}
+    .topbar{
+      position:sticky; top:0; z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(7,11,20,.55);
+      border-bottom: 1px solid rgba(148,163,184,.12);
+    }
+    .topinner{max-width:var(--max); margin:0 auto; padding:14px; display:flex; gap:12px; justify-content:space-between; align-items:center}
+    .brand{display:flex; gap:10px; align-items:center; font-weight:900}
+    .logo{
+      width:40px; height:40px; border-radius:14px; position:relative; overflow:hidden;
+      background: linear-gradient(135deg, #111827, #0b1220);
+      border: 1px solid rgba(245,158,11,.35);
+      box-shadow: 0 10px 30px rgba(245,158,11,.12);
+      display:grid; place-items:center;
+    }
+    .logo:before{
+      content:""; position:absolute; inset:-40%;
+      background: radial-gradient(circle at 35% 35%, rgba(245,158,11,.55), transparent 55%),
+                  radial-gradient(circle at 70% 70%, rgba(59,130,246,.22), transparent 55%);
+      transform: rotate(18deg);
+    }
+    .logo span{position:relative; font-family:var(--mono); font-weight:1000; color:#fbbf24; font-size:14px}
+    .brand small{display:block; color:var(--muted); font-weight:700; letter-spacing:.6px; font-size:11px; margin-top:2px}
+    .nav{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .pill{
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15,23,42,.6);
+      padding:9px 12px; border-radius:999px;
+      font-weight:800; font-size:13px; cursor:pointer; user-select:none;
+    }
+    .pill.active{
+      background: linear-gradient(135deg, rgba(245,158,11,.22), rgba(245,158,11,.10));
+      border-color: rgba(245,158,11,.35);
+    }
+    .hero{
+      margin-top:18px;
+      background: linear-gradient(135deg, rgba(245,158,11,.14), rgba(15,23,42,.65));
+      border: 1px solid rgba(148,163,184,.16);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .heroinner{display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; padding:18px}
+    @media (max-width:900px){.heroinner{grid-template-columns:1fr}}
+    .hero h1{margin:0; font-size:26px}
+    .hero p{margin:8px 0 0; color:var(--muted); line-height:1.5; font-weight:650}
+    .searchbox{
+      background: rgba(17,27,52,.75);
+      border: 1px solid rgba(148,163,184,.16);
+      border-radius: var(--radius);
+      padding:14px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .input{
+      flex:1; min-width:210px;
+      padding:12px; border-radius:14px;
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(7,11,20,.55);
+      color:var(--text);
+      font-weight:750; letter-spacing:.3px; font-family:var(--mono);
+      outline:none;
+    }
+    .btn{
+      padding:12px 14px; border-radius:14px; cursor:pointer; user-select:none;
+      border:1px solid rgba(245,158,11,.38);
+      background: linear-gradient(135deg, rgba(245,158,11,.95), rgba(245,158,11,.75));
+      color:#111827; font-weight:1000;
+    }
+    .btn.secondary{
+      background: rgba(15,23,42,.75);
+      border-color: rgba(148,163,184,.22);
+      color: var(--text);
+    }
+    .hint{font-size:12px; color:rgba(148,163,184,.85); line-height:1.45}
+    .grid{margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{
+      background: rgba(17,27,52,.7);
+      border: 1px solid rgba(148,163,184,.16);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .card h2{margin:0 0 12px; font-size:16px}
+    .muted{color:var(--muted)}
+    .divider{height:1px; background: rgba(148,163,184,.14); margin:12px 0}
+    .mini{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      padding:12px; border-radius:14px;
+      background: rgba(7,11,20,.45);
+      border:1px solid rgba(148,163,184,.14);
+    }
+    .badge{
+      display:inline-flex; gap:6px; align-items:center;
+      padding:7px 10px; border-radius:999px;
+      font-weight:1000; font-size:12px;
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15,23,42,.7);
+    }
+    .badge.brand{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12)}
+    .badge.ok{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12)}
+    .badge.warn{border-color: rgba(249,115,22,.35); background: rgba(249,115,22,.12)}
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+    @media (max-width:900px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi .box{background: rgba(7,11,20,.45); border:1px solid rgba(148,163,184,.14); border-radius:14px; padding:12px}
+    .kpi .box b{display:block; font-size:18px}
+    .kpi .box span{font-size:12px; color:rgba(148,163,184,.85); font-weight:750}
+    table{width:100%; border-collapse:separate; border-spacing:0 10px}
+    th{font-size:12px; text-align:left; color:rgba(148,163,184,.85); padding:0 10px}
+    td{
+      background: rgba(7,11,20,.45);
+      border-top:1px solid rgba(148,163,184,.12);
+      border-bottom:1px solid rgba(148,163,184,.12);
+      padding:12px 10px; font-weight:750; vertical-align:top;
+    }
+    td:first-child{border-left:1px solid rgba(148,163,184,.12); border-radius:14px 0 0 14px}
+    td:last-child{border-right:1px solid rgba(148,163,184,.12); border-radius:0 14px 14px 0}
+    .tmuted{display:block; color:rgba(148,163,184,.85); font-weight:700; font-size:12px; margin-top:2px}
+    .statuspill{display:inline-flex; align-items:center; gap:8px; font-weight:1000; border-radius:999px; padding:8px 10px; border:1px solid rgba(148,163,184,.18); background: rgba(15,23,42,.7); font-size:12px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .dot.created{background:#60a5fa}
+    .dot.movement{background:#fbbf24}
+    .dot.customs{background:#fb7185}
+    .dot.delivered{background:#22c55e}
+    .timeline{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+    .event{display:flex; gap:10px; padding:12px; border-radius:14px; border:1px solid rgba(148,163,184,.12); background: rgba(7,11,20,.45)}
+    .evdot{width:14px; height:14px; border-radius:50%; margin-top:3px; box-shadow: 0 0 0 4px rgba(245,158,11,.08)}
+    .evdot.created{background:#60a5fa}
+    .evdot.movement{background:#fbbf24}
+    .evdot.customs{background:#fb7185}
+    .evdot.delivered{background:#22c55e}
+    .evbody b{display:block}
+    .evbody small{display:block; color:rgba(148,163,184,.85); font-weight:750; margin-top:3px}
+    .toast{
+      position: fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:99;
+      background: rgba(17,27,52,.92); border:1px solid rgba(148,163,184,.18);
+      padding:12px 14px; border-radius:14px; box-shadow: var(--shadow);
+      font-weight:800; display:none; max-width:min(720px, calc(100% - 18px));
+    }
+    dialog{border:none; background: rgba(17,27,52,.98); color:var(--text); border-radius:18px; padding:0; width:min(540px, calc(100% - 20px)); box-shadow: var(--shadow)}
+    dialog::backdrop{background: rgba(0,0,0,.55)}
+    .modalhead{padding:14px 14px 10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,.12)}
+    .modalhead b{font-size:14px}
+    .modalbody{padding:14px}
+    .x{width:36px;height:36px;border-radius:12px; border:1px solid rgba(148,163,184,.16); background: rgba(7,11,20,.55); color:var(--text); font-weight:1000; cursor:pointer}
+    .form{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width:620px){.form{grid-template-columns:1fr}}
+    .field label{display:block; font-size:12px; color:rgba(148,163,184,.9); font-weight:800; margin:0 0 6px}
+    .field input,.field textarea,.field select{width:100%; border-radius:14px; border:1px solid rgba(148,163,184,.18); background: rgba(7,11,20,.55); color:var(--text); padding:12px; outline:none; font-weight:750}
+    .field textarea{min-height:88px; resize:vertical}
+    .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap}
+    .footerNote{margin-top:14px; color:rgba(148,163,184,.85); font-size:12px; line-height:1.5}
+    .smallmono{font-family:var(--mono); font-weight:900}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topinner">
+      <div class="brand">
+        <div class="logo"><span>UPX</span></div>
+        <div>
+          <div>UPS Express</div>
+          <small>DELIVERY • TRACKING</small>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="pill active" id="tabTracking" onclick="setView('tracking')">Track</div>
+        <div class="pill" id="tabAdmin" onclick="setView('admin')">Admin</div>
+        <div class="pill" onclick="openAbout()">About</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="heroinner">
+        <div>
+          <h1>Track & manage shipments in one place</h1>
+          <p>Customers track with a code. You manage shipments in the private admin area. Status updates are logged with accurate date and time.</p>
+          <div class="divider"></div>
+          <div class="kpi">
+            <div class="box"><b id="kpiTotal">0</b><span>Total shipments</span></div>
+            <div class="box"><b id="kpiCreated">0</b><span>Created</span></div>
+            <div class="box"><b id="kpiMove">0</b><span>In movement</span></div>
+            <div class="box"><b id="kpiDelivered">0</b><span>Delivered</span></div>
+          </div>
+        </div>
+
+        <div class="searchbox">
+          <div class="badge brand">Public tracking</div>
+          <div class="row">
+            <input class="input" id="trackInput" placeholder="Enter tracking code (e.g. UPX-9F3K2A)" />
+            <button class="btn" onclick="trackNow()">Track</button>
+          </div>
+          <div class="hint">Tip: create a shipment in Admin and track it here.</div>
+          <div class="row">
+            <button class="btn secondary" onclick="seedDemo()">Add demo shipment</button>
+            <button class="btn secondary" onclick="clearAll()">Reset data</button>
+          </div>
+          <div class="hint" style="color:#fecaca">Demo only: data is stored in your browser (local storage).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="trackingView">
+        <h2>Tracking result</h2>
+        <div id="trackingEmpty" class="muted">Enter a tracking code above to see status and history.</div>
+
+        <div id="trackingResult" style="display:none">
+          <div class="mini">
+            <div>
+              <div class="badge brand">Tracking code <span class="smallmono" id="trkCode"></span></div>
+              <div class="muted" style="margin-top:8px">
+                Receiver: <b id="trkReceiver"></b>
+                <span class="tmuted" id="trkAddress"></span>
+              </div>
+            </div>
+            <div>
+              <div class="statuspill">
+                <span class="dot created" id="trkDot"></span>
+                <span id="trkStatusText">Created</span>
+              </div>
+              <div class="tmuted" id="trkUpdated"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="badge">Status history</div>
+          <div class="timeline" id="trkTimeline"></div>
+        </div>
+      </section>
+
+      <section class="card" id="adminView" style="display:none">
+        <h2>Admin dashboard</h2>
+
+        <div id="adminLocked">
+          <div class="mini" style="align-items:flex-start">
+            <div>
+              <div class="badge warn">Private area</div>
+              <div class="muted" style="margin-top:8px; line-height:1.45">Enter your admin password to manage shipments.</div>
+            </div>
+            <button class="btn" onclick="openLogin()">Unlock</button>
+          </div>
+          <div class="footerNote">Demo-only password runs in the browser.</div>
+        </div>
+
+        <div id="adminUnlocked" style="display:none">
+          <div class="row" style="justify-content:space-between; align-items:center">
+            <div class="badge ok">Unlocked</div>
+            <div class="row">
+              <button class="btn secondary" onclick="openCreate()">Create shipment</button>
+              <button class="btn secondary" onclick="logout()">Lock admin</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <input class="input" id="adminSearch" placeholder="Search by tracking code / name / phone" oninput="renderTable()" />
+            <button class="btn secondary" onclick="exportJSON()">Export JSON</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shipment</th>
+                  <th>Customer</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="shipTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="dlgLogin">
+    <div class="modalhead">
+      <b>Admin unlock</b>
+      <button class="x" onclick="closeDlg('dlgLogin')">✕</button>
+    </div>
+    <div class="modalbody">
+      <div class="field">
+        <label>Password</label>
+        <input id="pwInput" type="password" placeholder="Enter admin password" />
+      </div>
+      <div class="actions">
+        <button class="btn secondary" onclick="closeDlg('dlgLogin')">Cancel</button>
+        <button class="btn" onclick="doLogin()">Unlock</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgCreate">
+    <div class="modalhead">
+      <b>Create shipment</b>
+      <button class="x" onclick="closeDlg('dlgCreate')">✕</button>
+    </div>
+    <div class="modalbody">
+      <form id="createForm" onsubmit="createShipment(event)">
+        <div class="form">
+          <div class="field">
+            <label>Customer full name</label>
+            <input id="cName" required />
+          </div>
+          <div class="field">
+            <label>Phone number</label>
+            <input id="cPhone" required />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Delivery address</label>
+            <input id="cAddress" required />
+          </div>
+          <div class="field">
+            <label>Package description</label>
+            <input id="pDesc" required />
+          </div>
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input id="pWeight" type="number" min="0" step="0.1" />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Notes (optional)</label>
+            <textarea id="pNotes"></textarea>
+          </div>
+          <div class="field">
+            <label>Initial status</label>
+            <select id="initialStatus">
+              <option value="Created">Created</option>
+              <option value="In movement">In movement</option>
+              <option value="Customs hold">Customs hold</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Origin (optional)</label>
+            <input id="origin" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn secondary" onclick="closeDlg('dlgCreate')">Cancel</button>
+          <button type="submit" class="btn">Create & generate code</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="dlgStatus">
+    <div class="modalhead">
+      <b>Update status</b>
+      <button class="x" onclick="closeDlg('dlgStatus')">✕</button>
+    </div>
+    <div class="modalbody">
+      <div class="mini">
+        <div>
+          <div class="badge brand">Tracking <span class="smallmono" id="stCode"></span></div>
+          <div class="muted" style="margin-top:6px" id="stWho"></div>
+        </div>
+        <div class="badge" id="stCurrent"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>New status</label>
+        <select id="newStatus">
+          <option value="Created">Created</option>
+          <option value="In movement">In movement</option>
+          <option value="Customs hold">Customs hold</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-top:10px">
+        <label>Update note (optional)</label>
+        <input id="statusNote" />
+      </div>
+
+      <div class="actions">
+        <button class="btn secondary" onclick="closeDlg('dlgStatus')">Cancel</button>
+        <button class="btn" onclick="saveStatus()">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgAbout">
+    <div class="modalhead">
+      <b>About</b>
+      <button class="x" onclick="closeDlg('dlgAbout')">✕</button>
+    </div>
+    <div class="modalbody">
+      <div class="footerNote">Public tracking + private admin (password on this device). For real business use, add a backend + database.</div>
+      <div class="actions">
+        <button class="btn" onclick="closeDlg('dlgAbout')">OK</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const ADMIN_PASSWORD = "123$&@-/:";
+    const LS_KEY = "upx_shipments_v1";
+    const LS_UNLOCK = "upx_admin_unlocked_v1";
+
+    let shipments = loadShipments();
+    let selectedCode = null;
+
+    function nowISO(){ return new Date().toISOString(); }
+    function formatDT(iso){
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, {year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    }
+    function toast(msg){
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(()=> el.style.display="none", 2600);
+    }
+    function openDlg(id){ const d=document.getElementById(id); if(!d.open) d.showModal(); }
+    function closeDlg(id){ const d=document.getElementById(id); if(d.open) d.close(); }
+    function normalize(s){ return String(s||"").trim().toLowerCase(); }
+
+    function statusMeta(status){
+      const s = String(status||"Created");
+      if (s==="Delivered") return {cls:"delivered", label:"Delivered"};
+      if (s==="Customs hold") return {cls:"customs", label:"Customs hold"};
+      if (s==="In movement") return {cls:"movement", label:"In movement"};
+      return {cls:"created", label:"Created"};
+    }
+
+    function genCode(){
+      let code;
+      do{
+        const rnd = Math.random().toString(36).slice(2,8).toUpperCase();
+        code = "UPX-" + rnd;
+      } while (shipments.some(s => s.code===code));
+      return code;
+    }
+
+    function loadShipments(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      }catch(e){ return []; }
+    }
+
+    function save(){
+      localStorage.setItem(LS_KEY, JSON.stringify(shipments));
+      refreshKPIs();
+      renderTable();
+    }
+
+    function isUnlocked(){ return localStorage.getItem(LS_UNLOCK)==="1"; }
+    function setUnlocked(v){
+      localStorage.setItem(LS_UNLOCK, v ? "1":"0");
+      renderAdminLock();
+    }
+
+    function setView(view){
+      const tracking = view==="tracking";
+      document.getElementById("trackingView").style.display = tracking ? "block":"none";
+      document.getElementById("adminView").style.display = tracking ? "none":"block";
+      document.getElementById("tabTracking").classList.toggle("active", tracking);
+      document.getElementById("tabAdmin").classList.toggle("active", !tracking);
+      if(!tracking) renderAdminLock();
+    }
+
+    function openAbout(){ openDlg("dlgAbout"); }
+
+    function renderAdminLock(){
+      document.getElementById("adminLocked").style.display = isUnlocked() ? "none":"block";
+      document.getElementById("adminUnlocked").style.display = isUnlocked() ? "block":"none";
+      if(isUnlocked()) renderTable();
+    }
+
+    function openLogin(){
+      document.getElementById("pwInput").value="";
+      openDlg("dlgLogin");
+    }
+
+    function doLogin(){
+      const pw = document.getElementById("pwInput").value;
+      if(pw===ADMIN_PASSWORD){
+        setUnlocked(true);
+        closeDlg("dlgLogin");
+        toast("Admin unlocked");
+      } else toast("Wrong password");
+    }
+
+    function logout(){ setUnlocked(false); toast("Admin locked"); }
+
+    function openCreate(){
+      if(!isUnlocked()) return toast("Unlock admin first");
+      document.getElementById("createForm").reset();
+      document.getElementById("initialStatus").value="Created";
+      openDlg("dlgCreate");
+    }
+
+    function createShipment(e){
+      e.preventDefault();
+      const code = genCode();
+      const t = nowISO();
+      const status = document.getElementById("initialStatus").value;
+
+      const s = {
+        code,
+        customer:{
+          name: document.getElementById("cName").value.trim(),
+          phone: document.getElementById("cPhone").value.trim(),
+          address: document.getElementById("cAddress").value.trim()
+        },
+        package:{
+          desc: document.getElementById("pDesc").value.trim(),
+          weight: document.getElementById("pWeight").value ? Number(document.getElementById("pWeight").value) : null,
+          notes: document.getElementById("pNotes").value.trim(),
+          origin: document.getElementById("origin").value.trim()
+        },
+        status,
+        updatedAt:t,
+        events:[{at:t, status, note: status==="Created" ? "Shipment created":"Initial status set"}]
+      };
+
+      shipments.unshift(s);
+      save();
+      closeDlg("dlgCreate");
+      toast("Created: " + code);
+
+      document.getElementById("trackInput").value = code;
+      setView("tracking");
+      trackNow();
+    }
+
+    function openStatus(code){
+      if(!isUnlocked()) return toast("Unlock admin first");
+      const s = shipments.find(x=>x.code===code);
+      if(!s) return toast("Not found");
+      selectedCode = code;
+      document.getElementById("stCode").textContent = code;
+      document.getElementById("stWho").textContent = s.customer.name + " • " + s.customer.phone;
+      document.getElementById("stCurrent").textContent = "Current: " + s.status;
+      document.getElementById("newStatus").value = s.status;
+      document.getElementById("statusNote").value = "";
+      openDlg("dlgStatus");
+    }
+
+    function saveStatus(){
+      const s = shipments.find(x=>x.code===selectedCode);
+      if(!s) return toast("Not found");
+      const next = document.getElementById("newStatus").value;
+      const note = document.getElementById("statusNote").value.trim();
+      const t = nowISO();
+      s.status = next;
+      s.updatedAt = t;
+      s.events.unshift({at:t, status: next, note: note || ("Status changed to " + next)});
+      save();
+      closeDlg("dlgStatus");
+      toast("Updated: " + s.code);
+      if(document.getElementById("trackInput").value.trim().toUpperCase()===s.code) renderTracking(s);
+    }
+
+    function deleteShipment(code){
+      if(!isUnlocked()) return toast("Unlock admin first");
+      if(!confirm("Delete " + code + "?")) return;
+      shipments = shipments.filter(x=>x.code!==code);
+      save();
+      toast("Deleted " + code);
+    }
+
+    function refreshKPIs(){
+      document.getElementById("kpiTotal").textContent = shipments.length;
+      document.getElementById("kpiCreated").textContent = shipments.filter(s=>s.status==="Created").length;
+      document.getElementById("kpiMove").textContent = shipments.filter(s=>s.status==="In movement").length;
+      document.getElementById("kpiDelivered").textContent = shipments.filter(s=>s.status==="Delivered").length;
+    }
+
+    function escapeHTML(s){
+      return String(s||"").replaceAll("&","&").replaceAll("<","<").replaceAll(">",">").replaceAll('"',""").replaceAll("'","'");
+    }
+
+    function renderTable(){
+      if(!isUnlocked()) return;
+      const q = normalize(document.getElementById("adminSearch").value);
+      const body = shipments
+        .filter(s=>{
+          if(!q) return true;
+          const hay = [s.code, s.customer.name, s.customer.phone, s.customer.address, s.package.desc].map(normalize).join(" ");
+          return hay.includes(q);
+        })
+        .map(s=>{
+          const meta = statusMeta(s.status);
+          const last = s.events && s.events[0] ? s.events[0] : null;
+          const updated = last ? formatDT(last.at) : formatDT(s.updatedAt);
+          return `
+            <tr>
+              <td>
+                <div class="badge brand"><span class="smallmono">${s.code}</span></div>
+                <span class="tmuted">${escapeHTML(s.package.desc)}${s.package.weight ? " • " + s.package.weight + "kg" : ""}</span>
+                <span class="tmuted">Updated: ${updated}</span>
+              </td>
+              <td>
+                ${escapeHTML(s.customer.name)}
+                <span class="tmuted">${escapeHTML(s.customer.phone)}</span>
+                <span class="tmuted">${escapeHTML(s.customer.address)}</span>
+              </td>
+              <td>
+                <span class="statuspill"><span class="dot ${meta.cls}"></span>${meta.label}</span>
+                <span class="tmuted">${last ? escapeHTML(last.note||"") : ""}</span>
+              </td>
+              <td>
+                <div class="row" style="gap:8px">
+                  <button class="btn secondary" onclick="openStatus('${s.code}')">Status</button>
+                  <button class="btn secondary" onclick="previewTrack('${s.code}')">Preview</button>
+                  <button class="btn secondary" onclick="deleteShipment('${s.code}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+      document.getElementById("shipTable").innerHTML = body || `
+        <tr><td colspan="4" style="text-align:center; color: rgba(148,163,184,.85); padding:16px; border-radius:14px">
+          No shipments yet. Click “Create shipment”.
+        </td></tr>`;
+    }
+
+    function previewTrack(code){
+      document.getElementById("trackInput").value = code;
+      setView("tracking");
+      trackNow();
+    }
+
+    function trackNow(){
+      const code = document.getElementById("trackInput").value.trim().toUpperCase();
+      if(!code) return toast("Enter a tracking code");
+      const s = shipments.find(x=>x.code===code);
+      if(!s){
+        document.getElementById("trackingEmpty").style.display="block";
+        document.getElementById("trackingResult").style.display="none";
+        return toast("Tracking code not found");
+      }
+      renderTracking(s);
+    }
+
+    function renderTracking(s){
+      document.getElementById("trackingEmpty").style.display="none";
+      document.getElementById("trackingResult").style.display="block";
+      document.getElementById("trkCode").textContent = s.code;
+      document.getElementById("trkReceiver").textContent = s.customer.name;
+      document.getElementById("trkAddress").textContent = s.customer.address;
+
+      const meta = statusMeta(s.status);
+      document.getElementById("trkDot").className = "dot " + meta.cls;
+      document.getElementById("trkStatusText").textContent = meta.label;
+
+      const last = s.events && s.events[0] ? s.events[0] : null;
+      document.getElementById("trkUpdated").textContent = "Last update: " + (last ? formatDT(last.at) : formatDT(s.updatedAt));
+
+      const events = Array.isArray(s.events) ? s.events : [];
+      document.getElementById("trkTimeline").innerHTML = events.map(ev=>{
+        const m = statusMeta(ev.status);
+        return `
+          <div class="event">
+            <div class="evdot ${m.cls}"></div>
+            <div class="evbody">
+              <b>${m.label}</b>
+              <small>${formatDT(ev.at)}${ev.note ? " • " + escapeHTML(ev.note) : ""}</small>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function seedDemo(){
+      const code = genCode();
+      const t1 = new Date(Date.now() - 1000*60*60*8).toISOString();
+      const t2 = new Date(Date.now() - 1000*60*60*4).toISOString();
+      const t3 = new Date(Date.now() - 1000*60*35).toISOString();
+      shipments.unshift({
+        code,
+        customer:{name:"Demo Customer", phone:"+2348012345678", address:"Ikeja, Lagos, Nigeria"},
+        package:{desc:"Documents", weight:1.0, notes:"Handle with care", origin:"Lagos"},
+        status:"In movement",
+        updatedAt:t3,
+        events:[
+          {at:t3, status:"In movement", note:"Departed facility"},
+          {at:t2, status:"Created", note:"Shipment created"},
+          {at:t1, status:"Created", note:"Label generated"}
+        ]
+      });
+      save();
+      document.getElementById("trackInput").value = code;
+      setView("tracking");
+      trackNow();
+    }
+
+    function exportJSON(){
+      if(!isUnlocked()) return toast("Unlock admin first");
+      const blob = new Blob([JSON.stringify(shipments,null,2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "ups-express-shipments.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll(){
+      if(!confirm("Reset all shipments and lock admin?")) return;
+      shipments = [];
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(LS_UNLOCK);
+      refreshKPIs();
+      renderAdminLock();
+      document.getElementById("trackingEmpty").style.display="block";
+      document.getElementById("trackingResult").style.display="none";
+      toast("Reset complete");
+    }
+
+    refreshKPIs();
+    renderAdminLock();
+    document.getElementById("trackInput").addEventListener("keydown",(e)=>{ if(e.key==="Enter") trackNow(); });
+  </script>
+</body>
+</html>
